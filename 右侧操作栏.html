@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音右侧操作栏 - 浅色主题</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f8f8;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: flex-end;
+            padding: 20px;
+            padding-right: 80px;
+        }
+        
+        /* 右侧操作栏容器 */
+        .right-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            bottom: 80px; /* 给底部导航栏留空间 */
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+        
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* 单个操作按钮 */
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .action-btn .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover .icon-wrapper {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .action-btn .icon {
+            font-size: 24px;
+            color: #666;
+        }
+        
+        .action-btn .count {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+        
+        /* 头像 */
+        .avatar-btn {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .avatar-btn .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid #ff3b6c;
+            background: linear-gradient(45deg, #ff3b6c, #ff8a3d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            margin-bottom: 10px;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(255, 59, 108, 0.2);
+        }
+        
+        .avatar-btn .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .avatar-btn .follow-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ff3b6c;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 2px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 音乐标签 */
+        .music-tag {
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .music-tag .music-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            animation: rotate 10s linear infinite;
+            animation-play-state: paused;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            color: #666;
+        }
+        
+        .music-tag .music-icon.playing {
+            animation-play-state: running;
+            color: #ff3b6c;
+        }
+        
+        .music-tag .music-text {
+            font-size: 12px;
+            color: #333;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 10px;
+            border-radius: 12px;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            font-weight: 500;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 音乐波形动画 */
+        .music-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 20px;
+            margin-top: 5px;
+        }
+        
+        .music-wave .wave-bar {
+            width: 3px;
+            height: 15px;
+            background-color: #ff3b6c;
+            margin: 0 2px;
+            border-radius: 2px;
+            animation: wave 1.5s ease-in-out infinite;
+        }
+        
+        .music-wave .wave-bar:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .music-wave .wave-bar:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        .music-wave .wave-bar:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+        
+        .music-wave .wave-bar:nth-child(5) {
+            animation-delay: 0.8s;
+        }
+        
+        @keyframes wave {
+            0%, 100% {
+                height: 8px;
+            }
+            50% {
+                height: 15px;
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .right-sidebar {
+                width: 70px;
+            }
+            
+            .action-btn .icon-wrapper {
+                width: 44px;
+                height: 44px;
+            }
+            
+            .action-btn .icon {
+                font-size: 22px;
+            }
+            
+            .avatar-btn .avatar {
+                width: 50px;
+                height: 50px;
+            }
+        }
+        
+        /* 示例内容区域 */
+        .content {
+            max-width: 800px;
+            padding: 20px;
+            margin-right: 100px;
+        }
+        
+        .content h1 {
+            color: #222;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .content p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .content .note {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 3px solid #ff3b6c;
+            color: #555;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 底部导航栏（模拟抖音） */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active {
+            color: #ff3b6c;
+        }
+        
+        .nav-item .nav-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        
+        /* 点赞和收藏的激活状态 */
+        .liked .icon {
+            color: #ff3b6c !important;
+        }
+        
+        .collected .icon {
+            color: #ffaa00 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 右侧操作栏 -->
+    <div class="right-sidebar">
+        <!-- 头像和关注 -->
+        <div class="avatar-btn">
+            <div class="avatar" id="user-avatar">
+                <span>Y</span>
+            </div>
+            <div class="follow-badge">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+        
+        <!-- 互动按钮组 -->
+        <div class="action-buttons">
+            <div class="action-btn" id="like-btn">
+                <div class="icon-wrapper">
+                    <i class="far fa-heart icon" id="like-icon"></i>
+                </div>
+                <div class="count" id="like-count">1.2w</div>
+            </div>
+            
+            <!-- 评论 -->
+            <div class="action-btn" id="comment-btn">
+                <div class="icon-wrapper">
+                    <i class="far fa-comment icon"></i>
+                </div>
+                <div class="count">3.4k</div>
+            </div>
+            
+            <!-- 收藏 -->
+            <div class="action-btn" id="collect-btn">
+                <div class="icon-wrapper">
+                    <i class="far fa-star icon" id="collect-icon"></i>
+                </div>
+                <div class="count" id="collect-count">2.1k</div>
+            </div>
+            
+            <!-- 转发 -->
+            <div class="action-btn" id="share-btn">
+                <div class="icon-wrapper">
+                    <i class="fas fa-share icon"></i>
+                </div>
+                <div class="count">1.5k</div>
+            </div>
+        </div>
+        
+        <!-- 音乐标签 -->
+        <div class="music-tag">
+            <div class="music-icon" id="music-icon">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="music-text" id="music-text">原声 - Ykx</div>
+            <div class="music-wave" id="music-wave">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 示例内容区域 -->
+    <div class="content">
+        <h1>抖音右侧操作栏 - 浅色主题</h1>
+        <p>这是一个模拟抖音右侧操作栏的浅色主题示例。右侧的组件包括：</p>
+        <ul style="color: #555; margin-left: 20px; margin-bottom: 20px;">
+            <li>用户头像和关注按钮</li>
+            <li>点赞、评论、收藏、分享按钮</li>
+            <li>音乐标签和播放状态</li>
+        </ul>
+        <p>这些组件是抖音视频播放页面右侧的核心交互元素，用户可以通过它们与视频内容进行互动。</p>
+        <p>点击各个按钮可以体验交互效果：</p>
+        <ul style="color: #555; margin-left: 20px; margin-bottom: 20px;">
+            <li>点赞按钮：点击切换喜欢状态，计数会增加或减少</li>
+            <li>收藏按钮：点击切换收藏状态</li>
+            <li>音乐图标：点击切换播放/暂停状态</li>
+            <li>关注按钮：点击切换关注状态</li>
+        </ul>
+        
+        <div class="note">
+            <strong>注意：</strong> 此版本已转换为浅色主题，背景色、按钮样式和文字颜色均已调整以适应浅色界面，但所有交互功能保持不变。
+        </div>
+    </div>
+    
+    <!-- 底部导航栏（模拟抖音） -->
+    <div class="bottom-nav">
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-home"></i></div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-search"></i></div>
+            <div>发现</div>
+        </div>
+        <div class="nav-item active">
+            <div class="nav-icon"><i class="fas fa-plus-circle"></i></div>
+            <div>发布</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="far fa-comment"></i></div>
+            <div>消息</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="far fa-user"></i></div>
+            <div>我</div>
+        </div>
+    </div>
+
+    <script>
+        // 点赞功能
+        const likeBtn = document.getElementById('like-btn');
+        const likeIcon = document.getElementById('like-icon');
+        const likeCount = document.getElementById('like-count');
+        let liked = false;
+        let likeNum = 12000; // 1.2w
+        
+        likeBtn.addEventListener('click', function() {
+            liked = !liked;
+            
+            if (liked) {
+                likeIcon.classList.remove('far');
+                likeIcon.classList.add('fas');
+                likeNum += 1;
+                this.classList.add('liked');
+            } else {
+                likeIcon.classList.remove('fas');
+                likeIcon.classList.add('far');
+                likeNum -= 1;
+                this.classList.remove('liked');
+            }
+            
+            // 格式化数字显示
+            if (likeNum >= 10000) {
+                likeCount.textContent = (likeNum / 10000).toFixed(1) + 'w';
+            } else if (likeNum >= 1000) {
+                likeCount.textContent = (likeNum / 1000).toFixed(1) + 'k';
+            } else {
+                likeCount.textContent = likeNum.toString();
+            }
+            
+            // 添加动画效果
+            this.classList.add('clicked');
+            setTimeout(() => {
+                this.classList.remove('clicked');
+            }, 300);
+        });
+        
+        // 收藏功能
+        const collectBtn = document.getElementById('collect-btn');
+        const collectIcon = document.getElementById('collect-icon');
+        const collectCount = document.getElementById('collect-count');
+        let collected = false;
+        let collectNum = 2100; // 2.1k
+        
+        collectBtn.addEventListener('click', function() {
+            collected = !collected;
+            
+            if (collected) {
+                collectIcon.classList.remove('far');
+                collectIcon.classList.add('fas');
+                collectNum += 1;
+                this.classList.add('collected');
+            } else {
+                collectIcon.classList.remove('fas');
+                collectIcon.classList.add('far');
+                collectNum -= 1;
+                this.classList.remove('collected');
+            }
+            
+            // 格式化数字显示
+            if (collectNum >= 10000) {
+                collectCount.textContent = (collectNum / 10000).toFixed(1) + 'w';
+            } else if (collectNum >= 1000) {
+                collectCount.textContent = (collectNum / 1000).toFixed(1) + 'k';
+            } else {
+                collectCount.textContent = collectNum.toString();
+            }
+        });
+        
+        // 音乐播放功能
+        const musicIcon = document.getElementById('music-icon');
+        const musicWave = document.getElementById('music-wave');
+        let musicPlaying = false;
+        
+        musicIcon.addEventListener('click', function() {
+            musicPlaying = !musicPlaying;
+            
+            if (musicPlaying) {
+                this.classList.add('playing');
+                musicWave.style.display = 'flex';
+            } else {
+                this.classList.remove('playing');
+                musicWave.style.display = 'none';
+            }
+        });
+        
+        // 关注功能
+        const followBadge = document.querySelector('.follow-badge');
+        const avatar = document.querySelector('.avatar');
+        
+        followBadge.addEventListener('click', function(event) {
+            event.stopPropagation();
+            if (this.innerHTML.includes('plus')) {
+                this.innerHTML = '<i class="fas fa-check"></i>';
+                this.style.backgroundColor = '#4CAF50';
+                alert('已关注用户');
+            } else {
+                this.innerHTML = '<i class="fas fa-plus"></i>';
+                this.style.backgroundColor = '#ff3b6c';
+                alert('已取消关注');
+            }
+        });
+        
+        avatar.addEventListener('click', function() {
+            alert('跳转到用户主页');
+        });
+        
+        // 评论功能
+        document.getElementById('comment-btn').addEventListener('click', function() {
+            alert('打开评论面板');
+        });
+        
+        // 分享功能
+        document.getElementById('share-btn').addEventListener('click', function() {
+            alert('打开分享面板');
+        });
+        
+        // 底部导航栏交互
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有导航项的高亮
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                // 高亮当前点击的导航项
+                this.classList.add('active');
+                
+                // 获取导航文本
+                const navText = this.querySelector('div:last-child').textContent;
+                
+                // 中间发布按钮不触发页面跳转提示
+                if (navText !== '发布') {
+                    alert(`即将跳转到${navText}页面`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>抖音登录</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置抖音主题色 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            douyin: {
+              red: '#fe2c55',
+              gray: '#8c8c8c',
+              lightgray: '#f5f5f5',
+              border: '#eeeeee'
+            }
+          },
+          fontFamily: {
+            sans: ['PingFang SC', 'Helvetica Neue', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .input-focus {
+        @apply focus:border-douyin-red focus:ring-1 focus:ring-douyin-red focus:outline-none;
+      }
+      .btn-hover {
+        @apply hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen">
+  <!-- 顶部返回按钮 -->
+  <div class="p-4">
+    <button class="text-gray-500">
+      <i class="fa fa-arrow-left text-xl"></i>
+    </button>
+  </div>
+  
+  <!-- 登录容器 -->
+  <div class="max-w-md mx-auto px-6 pt-8 pb-20">
+    <!-- 标题 -->
+    <div class="text-center mb-12">
+      <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-gray-900">登录</h1>
+      <p class="text-douyin-gray mt-2 text-sm">欢迎回来，继续你的精彩</p>
+    </div>
+    
+    <!-- 登录方式切换 -->
+    <div class="flex border-b border-douyin-border mb-8">
+      <button id="phoneLoginBtn" class="py-3 px-1 font-medium text-douyin-red border-b-2 border-douyin-red">
+        手机号登录
+      </button>
+      <button id="passwordLoginBtn" class="py-3 px-1 font-medium text-douyin-gray ml-6">
+        密码登录
+      </button>
+    </div>
+    
+    <!-- 手机号登录表单 -->
+    <div id="phoneLoginForm">
+      <!-- 手机号输入 -->
+      <div class="flex items-center border border-douyin-border rounded-md mb-4 input-focus">
+        <div class="px-3 py-3 text-douyin-gray border-r border-douyin-border">
+          +86
+        </div>
+        <input type="tel" placeholder="请输入手机号" 
+               class="flex-1 px-3 py-3 text-gray-900 input-focus">
+      </div>
+      
+      <!-- 验证码 -->
+      <div class="flex gap-3 mb-8">
+        <div class="flex-1 border border-douyin-border rounded-md input-focus">
+          <input type="text" placeholder="请输入验证码" 
+                 class="w-full px-3 py-3 text-gray-900 input-focus">
+        </div>
+        <button class="bg-douyin-lightgray text-douyin-gray px-4 rounded-md font-medium">
+          获取验证码
+        </button>
+      </div>
+      
+      <!-- 登录按钮 -->
+      <button class="w-full bg-douyin-red text-white py-3 rounded-md font-medium btn-hover">
+        登录
+      </button>
+    </div>
+    
+    <!-- 密码登录表单 (默认隐藏) -->
+    <div id="passwordLoginForm" class="hidden">
+      <!-- 手机号/邮箱输入 -->
+      <div class="border border-douyin-border rounded-md mb-4">
+        <input type="text" placeholder="手机号/邮箱" 
+               class="w-full px-3 py-3 text-gray-900 input-focus">
+      </div>
+      
+      <!-- 密码输入 -->
+      <div class="border border-douyin-border rounded-md mb-8">
+        <input type="password" placeholder="请输入密码" 
+               class="w-full px-3 py-3 text-gray-900 input-focus">
+      </div>
+      
+      <!-- 忘记密码 -->
+      <div class="text-right mb-6">
+        <a href="#" class="text-douyin-red text-sm">忘记密码?</a>
+      </div>
+      
+      <!-- 登录按钮 -->
+      <button class="w-full bg-douyin-red text-white py-3 rounded-md font-medium btn-hover">
+        登录
+      </button>
+    </div>
+    
+    <!-- 其他登录方式 -->
+    <div class="mt-10">
+      <p class="text-center text-douyin-gray text-sm relative">
+        <span class="relative z-10 bg-white px-2">其他登录方式</span>
+        <span class="absolute top-1/2 left-0 right-0 h-px bg-douyin-border -z-10"></span>
+      </p>
+      
+      <div class="flex justify-center gap-8 mt-6">
+        <button class="w-12 h-12 rounded-full bg-[#07C160] flex items-center justify-center text-white btn-hover">
+          <i class="fa fa-weixin text-xl"></i>
+        </button>
+        <button class="w-12 h-12 rounded-full bg-[#1DA1F2] flex items-center justify-center text-white btn-hover">
+          <i class="fa fa-twitter text-xl"></i>
+        </button>
+        <button class="w-12 h-12 rounded-full bg-[#E4405F] flex items-center justify-center text-white btn-hover">
+          <i class="fa fa-instagram text-xl"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- 注册 -->
+    <div class="mt-16 text-center">
+      <p class="text-douyin-gray text-sm">
+        还没有账号? 
+        <a href="#" class="text-douyin-red font-medium">立即注册</a>
+      </p>
+    </div>
+    
+    <!-- 协议 -->
+    <div class="mt-8 text-center">
+      <p class="text-[#c9c9c9] text-xs">
+        登录即表示同意 
+        <a href="#" class="text-[#8c8c8c]">《用户协议》</a> 
+        和 
+        <a href="#" class="text-[#8c8c8c]">《隐私政策》</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 登录方式切换逻辑
+    const phoneLoginBtn = document.getElementById('phoneLoginBtn');
+    const passwordLoginBtn = document.getElementById('passwordLoginBtn');
+    const phoneLoginForm = document.getElementById('phoneLoginForm');
+    const passwordLoginForm = document.getElementById('passwordLoginForm');
+    
+    phoneLoginBtn.addEventListener('click', () => {
+      // 切换按钮样式
+      phoneLoginBtn.classList.add('text-douyin-red', 'border-b-2', 'border-douyin-red');
+      phoneLoginBtn.classList.remove('text-douyin-gray');
+      passwordLoginBtn.classList.remove('text-douyin-red', 'border-b-2', 'border-douyin-red');
+      passwordLoginBtn.classList.add('text-douyin-gray');
+      
+      // 切换表单显示
+      phoneLoginForm.classList.remove('hidden');
+      passwordLoginForm.classList.add('hidden');
+    });
+    
+    passwordLoginBtn.addEventListener('click', () => {
+      // 切换按钮样式
+      passwordLoginBtn.classList.add('text-douyin-red', 'border-b-2', 'border-douyin-red');
+      passwordLoginBtn.classList.remove('text-douyin-gray');
+      phoneLoginBtn.classList.remove('text-douyin-red', 'border-b-2', 'border-douyin-red');
+      phoneLoginBtn.classList.add('text-douyin-gray');
+      
+      // 切换表单显示
+      passwordLoginForm.classList.remove('hidden');
+      phoneLoginForm.classList.add('hidden');
+    });
+    
+    // 模拟验证码按钮倒计时效果
+    const getCodeBtn = document.querySelector('button:contains("获取验证码")');
+    if (getCodeBtn) {
+      getCodeBtn.addEventListener('click', () => {
+        let count = 60;
+        getCodeBtn.disabled = true;
+        getCodeBtn.classList.remove('bg-douyin-lightgray', 'text-douyin-gray');
+        getCodeBtn.classList.add('bg-gray-300', 'text-gray-500');
+        
+        const timer = setInterval(() => {
+          getCodeBtn.textContent = `${count}s后重新获取`;
+          count--;
+          
+          if (count < 0) {
+            clearInterval(timer);
+            getCodeBtn.textContent = '获取验证码';
+            getCodeBtn.disabled = false;
+            getCodeBtn.classList.add('bg-douyin-lightgray', 'text-douyin-gray');
+            getCodeBtn.classList.remove('bg-gray-300', 'text-gray-500');
+          }
+        }, 1000);
+      });
+    }
+  </script>
+</body>
+</html>

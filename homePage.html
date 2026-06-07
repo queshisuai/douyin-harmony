@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音 - 首页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 6px 12px;
+        }
+        
+        .search-input {
+            background: none;
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            outline: none;
+            width: 120px;
+        }
+        
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* 视频流容器 */
+        .video-container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+        
+        /* 隐藏滚动条 */
+        .video-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        /* 单个视频项 */
+        .video-item {
+            position: relative;
+            height: 100vh;
+            scroll-snap-align: start;
+            overflow: hidden;
+        }
+        
+        /* 视频播放器 */
+        .video-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* 视频信息覆盖层 */
+        .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+        }
+        
+        .video-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        
+        .author-info {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .follow-btn {
+            background: #ff0050;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .video-description {
+            font-size: 15px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .video-music {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+        
+        .music-icon {
+            margin-right: 8px;
+        }
+        
+        /* 右侧操作栏 */
+        .right-sidebar {
+            position: absolute;
+            right: 16px;
+            bottom: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 6px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover .action-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .action-count {
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .music-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: #fff;
+        }
+        
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-add {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-top: -20px;
+        }
+        
+        /* 分类标签栏 */
+        .category-tabs {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            display: flex;
+            padding: 0 16px;
+            overflow-x: auto;
+            z-index: 90;
+            background: transparent;
+        }
+        
+        .category-tab {
+            padding: 10px 16px;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            white-space: nowrap;
+            position: relative;
+        }
+        
+        .category-tab.active {
+            color: #fff;
+            font-weight: bold;
+        }
+        
+        .category-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background-color: #ff0050;
+            border-radius: 2px;
+        }
+        
+        /* 加载指示器 */
+        .loading-indicator {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #ff0050;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .search-box {
+                display: none;
+            }
+            
+            .header-right {
+                gap: 16px;
+            }
+            
+            .video-description {
+                font-size: 14px;
+            }
+        }
+        
+        /* 视频控制条 */
+        .video-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+        
+        .control-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* 进度条 */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 10;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #ff0050;
+            width: 30%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="logo">抖音</div>
+        <div class="header-right">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" placeholder="搜索">
+            </div>
+            <button class="header-btn">
+                <i class="fas fa-envelope"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 分类标签栏 -->
+    <div class="category-tabs">
+        <div class="category-tab active">推荐</div>
+        <div class="category-tab">附近</div>
+        <div class="category-tab">直播</div>
+        <div class="category-tab">知识</div>
+        <div class="category-tab">二次元</div>
+        <div class="category-tab">体育</div>
+        <div class="category-tab">美食</div>
+        <div class="category-tab">旅行</div>
+    </div>
+    
+    <!-- 视频流容器 -->
+    <div class="video-container" id="video-container">
+        <!-- 视频项将通过JavaScript动态生成 -->
+    </div>
+    
+    <!-- 右侧操作栏 -->
+    <div class="right-sidebar">
+        <!-- 头像 -->
+        <div class="action-btn" id="avatar-btn">
+            <div class="action-icon">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+        
+        <!-- 点赞 -->
+        <div class="action-btn" id="like-btn">
+            <div class="action-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="action-count" id="like-count">1.2w</div>
+        </div>
+        
+        <!-- 评论 -->
+        <div class="action-btn" id="comment-btn">
+            <div class="action-icon">
+                <i class="fas fa-comment"></i>
+            </div>
+            <div class="action-count">3.4k</div>
+        </div>
+        
+        <!-- 收藏 -->
+        <div class="action-btn" id="collect-btn">
+            <div class="action-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="action-count" id="collect-count">2.1k</div>
+        </div>
+        
+        <!-- 分享 -->
+        <div class="action-btn" id="share-btn">
+            <div class="action-icon">
+                <i class="fas fa-share"></i>
+            </div>
+            <div class="action-count">1.5k</div>
+        </div>
+        
+        <!-- 音乐 -->
+        <div class="music-avatar" id="music-btn">
+            <i class="fas fa-music"></i>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon"><i class="fas fa-home"></i></div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-user-friends"></i></div>
+            <div>朋友</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-add">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-comment"></i></div>
+            <div>消息</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-user"></i></div>
+            <div>我</div>
+        </div>
+    </div>
+    
+    <!-- 加载指示器 -->
+    <div class="loading-indicator" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        // 视频数据
+        const videos = [
+            {
+                id: 1,
+                author: "小美",
+                authorInitial: "美",
+                description: "记录美好生活，分享快乐瞬间 #抖音日常",
+                music: "原声 - 小美",
+                likes: 12000,
+                comments: 3400,
+                collects: 2100,
+                shares: 1500,
+                color: "#ff0050"
+            },
+            {
+                id: 2,
+                author: "旅行者",
+                authorInitial: "旅",
+                description: "西藏之旅，感受纯净的天空和心灵 #旅行 #西藏",
+                music: "西藏民歌 - 传统",
+                likes: 8500,
+                comments: 2100,
+                collects: 1800,
+                shares: 900,
+                color: "#4a90e2"
+            },
+            {
+                id: 3,
+                author: "美食家",
+                authorInitial: "美",
+                description: "今天做了一道红烧肉，色香味俱全 #美食 #烹饪",
+                music: "轻音乐 - 厨房时光",
+                likes: 15600,
+                comments: 4200,
+                collects: 3100,
+                shares: 1800,
+                color: "#ff9500"
+            },
+            {
+                id: 4,
+                author: "健身达人",
+                authorInitial: "健",
+                description: "坚持健身100天，见证自己的改变 #健身 #自律",
+                music: "运动节奏 - 激励",
+                likes: 9800,
+                comments: 3200,
+                collects: 2500,
+                shares: 1200,
+                color: "#34c759"
+            },
+            {
+                id: 5,
+                author: "音乐人",
+                authorInitial: "音",
+                description: "原创音乐分享，希望你们喜欢 #音乐 #原创",
+                music: "原创 - 夜空",
+                likes: 21300,
+                comments: 5600,
+                collects: 4200,
+                shares: 2900,
+                color: "#5856d6"
+            }
+        ];
+        
+        // 获取DOM元素
+        const videoContainer = document.getElementById('video-container');
+        const loadingIndicator = document.getElementById('loading');
+        const categoryTabs = document.querySelectorAll('.category-tab');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // 当前视频索引
+        let currentVideoIndex = 0;
+        
+        // 初始化视频流
+        function initVideos() {
+            videoContainer.innerHTML = '';
+            
+            videos.forEach((video, index) => {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.dataset.id = video.id;
+                
+                videoItem.innerHTML = `
+                    <div class="video-player" style="background-color: ${video.color};"></div>
+                    <div class="progress-bar">
+                        <div class="progress"></div>
+                    </div>
+                    <div class="video-overlay">
+                        <div class="video-author">
+                            <div class="author-avatar">${video.authorInitial}</div>
+                            <div class="author-info">
+                                <div class="author-name">${video.author}</div>
+                            </div>
+                            <button class="follow-btn">关注</button>
+                        </div>
+                        <div class="video-description">${video.description}</div>
+                        <div class="video-music">
+                            <i class="fas fa-music music-icon"></i>
+                            ${video.music}
+                        </div>
+                    </div>
+                    <div class="video-controls">
+                        <button class="control-btn" onclick="togglePlay(this)">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="control-btn" onclick="toggleMute(this)">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                `;
+                
+                videoContainer.appendChild(videoItem);
+                
+                // 设置第一个视频为活跃状态
+                if (index === 0) {
+                    updateActionCounts(video);
+                }
+            });
+            
+            // 添加滚动事件监听
+            videoContainer.addEventListener('scroll', handleScroll);
+            
+            // 模拟加载完成
+            setTimeout(() => {
+                loadingIndicator.style.display = 'none';
+            }, 500);
+        }
+        
+        // 更新操作按钮计数
+        function updateActionCounts(video) {
+            document.getElementById('like-count').textContent = formatCount(video.likes);
+            document.getElementById('collect-count').textContent = formatCount(video.collects);
+        }
+        
+        // 格式化数字显示
+        function formatCount(num) {
+            if (num >= 10000) {
+                return (num / 10000).toFixed(1) + 'w';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'k';
+            }
+            return num.toString();
+        }
+        
+        // 处理滚动事件
+        function handleScroll() {
+            const scrollTop = videoContainer.scrollTop;
+            const windowHeight = window.innerHeight;
+            
+            // 计算当前视频索引
+            const newIndex = Math.round(scrollTop / windowHeight);
+            
+            if (newIndex !== currentVideoIndex && newIndex >= 0 && newIndex < videos.length) {
+                currentVideoIndex = newIndex;
+                updateActionCounts(videos[currentVideoIndex]);
+            }
+        }
+        
+        // 切换播放状态
+        function togglePlay(button) {
+            const icon = button.querySelector('i');
+            if (icon.classList.contains('fa-play')) {
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+            } else {
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+            }
+        }
+        
+        // 切换静音状态
+        function toggleMute(button) {
+            const icon = button.querySelector('i');
+            if (icon.classList.contains('fa-volume-up')) {
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-volume-mute');
+            } else {
+                icon.classList.remove('fa-volume-mute');
+                icon.classList.add('fa-volume-up');
+            }
+        }
+        
+        // 点赞功能
+        document.getElementById('like-btn').addEventListener('click', function() {
+            const likeIcon = this.querySelector('.action-icon i');
+            const likeCount = document.getElementById('like-count');
+            
+            if (likeIcon.classList.contains('fa-heart')) {
+                likeIcon.classList.remove('fa-heart');
+                likeIcon.classList.add('fas', 'fa-heart', 'liked');
+                likeIcon.style.color = '#ff0050';
+                
+                // 更新计数
+                const currentCount = parseFloat(likeCount.textContent);
+                videos[currentVideoIndex].likes += 1;
+                likeCount.textContent = formatCount(videos[currentVideoIndex].likes);
+            } else {
+                likeIcon.classList.remove('fas', 'fa-heart', 'liked');
+                likeIcon.classList.add('fa-heart');
+                likeIcon.style.color = '';
+                
+                // 更新计数
+                const currentCount = parseFloat(likeCount.textContent);
+                videos[currentVideoIndex].likes -= 1;
+                likeCount.textContent = formatCount(videos[currentVideoIndex].likes);
+            }
+            
+            // 添加动画效果
+            this.classList.add('clicked');
+            setTimeout(() => {
+                this.classList.remove('clicked');
+            }, 300);
+        });
+        
+        // 收藏功能
+        document.getElementById('collect-btn').addEventListener('click', function() {
+            const collectIcon = this.querySelector('.action-icon i');
+            const collectCount = document.getElementById('collect-count');
+            
+            if (collectIcon.classList.contains('fa-star')) {
+                collectIcon.classList.remove('fa-star');
+                collectIcon.classList.add('fas', 'fa-star', 'collected');
+                collectIcon.style.color = '#ffaa00';
+                
+                // 更新计数
+                videos[currentVideoIndex].collects += 1;
+                collectCount.textContent = formatCount(videos[currentVideoIndex].collects);
+            } else {
+                collectIcon.classList.remove('fas', 'fa-star', 'collected');
+                collectIcon.classList.add('fa-star');
+                collectIcon.style.color = '';
+                
+                // 更新计数
+                videos[currentVideoIndex].collects -= 1;
+                collectCount.textContent = formatCount(videos[currentVideoIndex].collects);
+            }
+        });
+        
+        // 评论功能
+        document.getElementById('comment-btn').addEventListener('click', function() {
+            alert('打开评论面板');
+        });
+        
+        // 分享功能
+        document.getElementById('share-btn').addEventListener('click', function() {
+            alert('打开分享面板');
+        });
+        
+        // 音乐功能
+        document.getElementById('music-btn').addEventListener('click', function() {
+            const isPlaying = this.style.animationPlayState === 'running';
+            
+            if (isPlaying) {
+                this.style.animationPlayState = 'paused';
+            } else {
+                this.style.animationPlayState = 'running';
+            }
+        });
+        
+        // 头像点击
+        document.getElementById('avatar-btn').addEventListener('click', function() {
+            alert('跳转到用户主页');
+        });
+        
+        // 分类标签点击事件
+        categoryTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的激活状态
+                categoryTabs.forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // 添加激活状态到当前点击的标签
+                this.classList.add('active');
+                
+                // 显示加载指示器
+                loadingIndicator.style.display = 'block';
+                
+                // 模拟切换分类加载
+                setTimeout(() => {
+                    loadingIndicator.style.display = 'none';
+                    alert(`切换到 ${this.textContent} 分类`);
+                }, 800);
+            });
+        });
+        
+        // 底部导航栏点击事件
+        navItems.forEach((item, index) => {
+            item.addEventListener('click', function() {
+                // 移除所有导航项的高亮
+                navItems.forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                // 高亮当前点击的导航项（中间加号按钮除外）
+                if (index !== 2) {
+                    this.classList.add('active');
+                }
+                
+                // 导航到对应页面（当前页面除外）
+                const navLabels = ['首页', '朋友', '', '消息', '我'];
+                if (navLabels[index] !== '首页') {
+                    alert(`即将跳转到${navLabels[index]}页面`);
+                }
+            });
+        });
+        
+        // 搜索框回车事件
+        document.querySelector('.search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const searchText = this.value.trim();
+                if (searchText) {
+                    alert(`搜索：${searchText}`);
+                } else {
+                    alert('请输入搜索关键词');
+                }
+            }
+        });
+        
+        // 关注按钮事件委托
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('follow-btn')) {
+                const btn = e.target;
+                if (btn.textContent === '关注') {
+                    btn.textContent = '已关注';
+                    btn.style.backgroundColor = '#666';
+                } else {
+                    btn.textContent = '关注';
+                    btn.style.backgroundColor = '#ff0050';
+                }
+            }
+        });
+        
+        // 初始化页面
+        window.onload = function() {
+            // 显示加载指示器
+            loadingIndicator.style.display = 'block';
+            
+            // 初始化视频流
+            setTimeout(() => {
+                initVideos();
+            }, 300);
+            
+            // 模拟自动播放第一个视频
+            setTimeout(() => {
+                const firstPlayBtn = document.querySelector('.control-btn');
+                if (firstPlayBtn) {
+                    togglePlay(firstPlayBtn);
+                }
+                
+                // 开始音乐播放
+                document.getElementById('music-btn').style.animationPlayState = 'running';
+            }, 800);
+        };
+        
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // 空格键切换播放/暂停
+            if (e.code === 'Space') {
+                e.preventDefault();
+                const currentPlayBtn = document.querySelectorAll('.control-btn')[0];
+                if (currentPlayBtn) {
+                    togglePlay(currentPlayBtn);
+                }
+            }
+            
+            // 上下箭头切换视频
+            if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                if (currentVideoIndex < videos.length - 1) {
+                    videoContainer.scrollTo({
+                        top: (currentVideoIndex + 1) * window.innerHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+            
+            if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (currentVideoIndex > 0) {
+                    videoContainer.scrollTo({
+                        top: (currentVideoIndex - 1) * window.innerHeight,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+            
+            // L键点赞
+            if (e.code === 'KeyL') {
+                document.getElementById('like-btn').click();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>抖音 - 我</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* 自定义样式补充 */
+    body {
+      background-color: #f8f9fa;
+      color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+    
+    /* 抖音风格的渐变色 */
+    .gradient-bg {
+      background: linear-gradient(135deg, #FF0050 0%, #FFAA00 100%);
+    }
+    
+    /* 标签下划线动画 */
+    .tab-active {
+      position: relative;
+      color: #333;
+      font-weight: bold;
+    }
+    
+    .tab-active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 3px;
+      background-color: #FF0050;
+      border-radius: 2px;
+    }
+    
+    /* 功能入口图标样式 */
+    .function-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+    }
+    
+    /* 底部导航栏样式 */
+    .bottom-nav {
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* 动画效果 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #ddd;
+      border-radius: 2px;
+    }
+    
+    /* 响应式调整 */
+    @media (max-width: 640px) {
+      .function-icon {
+        width: 42px;
+        height: 42px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-10 bg-white/90 backdrop-blur-sm p-4 flex justify-between items-center border-b border-gray-100">
+    <button class="text-gray-800 font-medium text-lg">我</button>
+    <div class="flex space-x-4">
+      <button class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+        <i class="fas fa-search text-gray-600"></i>
+      </button>
+      <button class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+        <i class="fas fa-bars text-gray-600"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 用户信息区域 -->
+  <section class="px-4 animate-fade-in">
+    <!-- 用户基本信息 -->
+    <div class="flex items-center mb-6 mt-4">
+      <!-- 头像 -->
+      <div class="relative mr-4">
+        <div class="w-20 h-20 rounded-full gradient-bg flex items-center justify-center text-white text-2xl font-bold shadow-md">
+          Ykx
+        </div>
+        <!-- 已移除加号按钮 -->
+      </div>
+      
+      <!-- 用户名和抖音号 -->
+      <div class="flex-1">
+        <h2 class="text-xl font-bold text-gray-800">Ykx</h2>
+        <p class="text-gray-500 text-sm">抖音号：349842212</p>
+        <button class="mt-2 px-4 py-1.5 bg-pink-500 text-white text-sm font-medium rounded-full shadow-sm hover:bg-pink-600 transition">
+          <i class="fas fa-user-plus mr-1"></i> 添加朋友
+        </button>
+      </div>
+    </div>
+
+    <!-- 数据统计栏 -->
+    <div class="flex justify-between text-center mb-6 border-b border-gray-200 pb-6">
+      <div class="flex-1">
+        <p class="text-2xl font-bold text-gray-800">0</p>
+        <p class="text-gray-500 text-sm">获赞</p>
+      </div>
+      <div class="flex-1">
+        <p class="text-2xl font-bold text-gray-800">21</p>
+        <p class="text-gray-500 text-sm">互关</p>
+      </div>
+      <div class="flex-1">
+        <p class="text-2xl font-bold text-gray-800">307</p>
+        <p class="text-gray-500 text-sm">关注</p>
+      </div>
+      <div class="flex-1">
+        <p class="text-2xl font-bold text-gray-800">24</p>
+        <p class="text-gray-500 text-sm">粉丝</p>
+      </div>
+    </div>
+
+    <!-- 个人简介 -->
+    <div class="mb-6 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+      <div class="flex justify-between items-center mb-2">
+        <p class="text-gray-500 text-sm">点击添加介绍，让大家认识你...</p>
+        <i class="fas fa-edit text-gray-400 cursor-pointer hover:text-gray-600 transition"></i>
+      </div>
+      <button class="text-gray-500 text-sm hover:text-gray-700 transition">
+        <i class="fas fa-tag mr-1"></i> 添加性别等标签
+      </button>
+    </div>
+
+    <!-- 功能入口栏 -->
+    <div class="mb-8">
+      <h3 class="text-lg font-medium mb-4 text-gray-800">常用功能</h3>
+      <div class="grid grid-cols-4 gap-4">
+        <div class="text-center">
+          <div class="function-icon hover:bg-gray-200 transition">
+            <i class="fas fa-shopping-bag text-gray-700 text-lg"></i>
+          </div>
+          <p class="text-xs mt-1 text-gray-600">我的订单</p>
+        </div>
+        <div class="text-center">
+          <div class="function-icon hover:bg-gray-200 transition">
+            <i class="fas fa-history text-gray-700 text-lg"></i>
+          </div>
+          <p class="text-xs mt-1 text-gray-600">观看历史</p>
+        </div>
+        <div class="text-center">
+          <div class="function-icon hover:bg-gray-200 transition">
+            <i class="fas fa-wallet text-gray-700 text-lg"></i>
+          </div>
+          <p class="text-xs mt-1 text-gray-600">我的钱包</p>
+        </div>
+        <div class="text-center">
+          <div class="function-icon hover:bg-gray-200 transition">
+            <i class="fas fa-clock text-gray-700 text-lg"></i>
+          </div>
+          <p class="text-xs mt-1 text-gray-600">稍后再看</p>
+        </div>
+      </div>
+      <div class="mt-4 text-center">
+        <button class="text-gray-500 text-sm hover:text-gray-700 transition">
+          <i class="fas fa-ellipsis-h mr-1"></i> 全部功能
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 内容标签栏 -->
+  <section class="animate-fade-in" style="animation-delay: 0.1s;">
+    <!-- 标签切换 -->
+    <div class="flex border-b border-gray-200 bg-white">
+      <button class="flex-1 py-3 text-center tab-active">
+        作品
+      </button>
+      <button class="flex-1 py-3 text-center text-gray-500 hover:text-gray-700 transition">
+        推荐
+      </button>
+      <button class="flex-1 py-3 text-center text-gray-500 hover:text-gray-700 transition">
+        收藏
+      </button>
+      <button class="flex-1 py-3 text-center text-gray-500 hover:text-gray-700 transition">
+        喜欢
+      </button>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="py-16 text-center bg-white">
+      <div class="mb-4">
+        <i class="fas fa-wifi text-4xl text-gray-400"></i>
+      </div>
+      <h3 class="text-xl font-bold mb-2 text-gray-800">网络错误</h3>
+      <p class="text-gray-500 mb-6">请检查网络连接后重试</p>
+      <button class="px-6 py-2 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition">
+        重试
+      </button>
+    </div>
+  </section>
+
+  <!-- 底部导航栏 -->
+  <footer class="fixed bottom-0 left-0 right-0 bottom-nav border-t border-gray-200 py-3 z-20">
+    <div class="flex justify-around">
+      <button class="text-center flex-1">
+        <i class="fas fa-home text-xl text-gray-400"></i>
+        <p class="text-xs mt-1 text-gray-400">首页</p>
+      </button>
+      <button class="text-center flex-1">
+        <i class="fas fa-store text-xl text-gray-400"></i>
+        <p class="text-xs mt-1 text-gray-400">商城</p>
+      </button>
+      <button class="text-center flex-1 -mt-6">
+        <div class="w-14 h-14 rounded-full gradient-bg flex items-center justify-center mx-auto shadow-lg hover:shadow-xl transition">
+          <i class="fas fa-plus text-white text-2xl"></i>
+        </div>
+      </button>
+      <button class="text-center flex-1">
+        <i class="fas fa-comment text-xl text-gray-400"></i>
+        <p class="text-xs mt-1 text-gray-400">消息</p>
+      </button>
+      <button class="text-center flex-1">
+        <i class="fas fa-user text-xl text-pink-500"></i>
+        <p class="text-xs mt-1 text-pink-500">我</p>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // 标签切换功能
+    document.querySelectorAll('.flex button').forEach(button => {
+      button.addEventListener('click', function() {
+        // 移除所有标签的激活状态
+        document.querySelectorAll('.flex button').forEach(btn => {
+          btn.classList.remove('tab-active', 'text-gray-800');
+          btn.classList.add('text-gray-500');
+        });
+        
+        // 添加激活状态到当前点击的标签
+        this.classList.add('tab-active', 'text-gray-800');
+        this.classList.remove('text-gray-500');
+        
+        // 获取标签文本
+        const tabText = this.textContent.trim();
+        
+        // 根据标签切换内容
+        const contentArea = document.querySelector('.py-16');
+        if (tabText === '作品') {
+          contentArea.innerHTML = `
+            <div class="mb-4">
+              <i class="fas fa-wifi text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">网络错误</h3>
+            <p class="text-gray-500 mb-6">请检查网络连接后重试</p>
+            <button class="px-6 py-2 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition">
+              重试
+            </button>
+          `;
+        } else if (tabText === '推荐') {
+          contentArea.innerHTML = `
+            <div class="mb-4">
+              <i class="fas fa-compass text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">推荐内容</h3>
+            <p class="text-gray-500 mb-6">根据你的兴趣推荐的内容将显示在这里</p>
+          `;
+        } else if (tabText === '收藏') {
+          contentArea.innerHTML = `
+            <div class="mb-4">
+              <i class="fas fa-bookmark text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">收藏内容</h3>
+            <p class="text-gray-500 mb-6">你收藏的视频将显示在这里</p>
+          `;
+        } else if (tabText === '喜欢') {
+          contentArea.innerHTML = `
+            <div class="mb-4">
+              <i class="fas fa-heart text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">喜欢的内容</h3>
+            <p class="text-gray-500 mb-6">你点赞过的视频将显示在这里</p>
+          `;
+        }
+        
+        // 重新绑定重试按钮事件
+        const retryBtn = contentArea.querySelector('button');
+        if (retryBtn && tabText === '作品') {
+          retryBtn.addEventListener('click', function() {
+            alert('正在重新加载...');
+          });
+        }
+      });
+    });
+    
+    // 添加朋友按钮事件
+    document.querySelector('.bg-pink-500').addEventListener('click', function() {
+      alert('已发送好友请求！');
+    });
+    
+    // 编辑介绍按钮事件
+    document.querySelector('.fa-edit').parentElement.addEventListener('click', function() {
+      const intro = prompt('请输入个人介绍：', '这个人很懒，还没有介绍自己...');
+      if (intro) {
+        document.querySelector('.text-gray-500.text-sm').previousElementSibling.textContent = intro;
+      }
+    });
+    
+    // 添加标签按钮事件
+    document.querySelector('.fa-tag').parentElement.addEventListener('click', function() {
+      alert('打开标签选择页面');
+    });
+    
+    // 重试按钮事件
+    document.querySelector('.bg-gray-100.rounded-full').addEventListener('click', function() {
+      alert('正在重新加载...');
+    });
+    
+    // 底部导航栏点击事件
+    document.querySelectorAll('footer button').forEach((button, index) => {
+      button.addEventListener('click', function() {
+        // 移除所有导航项的高亮
+        document.querySelectorAll('footer i').forEach(icon => {
+          icon.classList.remove('text-pink-500');
+          icon.classList.add('text-gray-400');
+        });
+        document.querySelectorAll('footer p').forEach(text => {
+          text.classList.remove('text-pink-500');
+          text.classList.add('text-gray-400');
+        });
+        
+        // 高亮当前点击的导航项
+        const icon = this.querySelector('i');
+        const text = this.querySelector('p');
+        if (icon && text) {
+          icon.classList.remove('text-gray-400');
+          icon.classList.add('text-pink-500');
+          text.classList.remove('text-gray-400');
+          text.classList.add('text-pink-500');
+        }
+        
+        // 中间加号按钮不触发页面跳转
+        if (index !== 2) {
+          const navItems = ['首页', '商城', '', '消息', '我'];
+          if (navItems[index]) {
+            alert(`即将跳转到${navItems[index]}页面`);
+          }
+        }
+      });
+    });
+    
+    // 全部功能按钮事件
+    document.querySelector('.fa-ellipsis-h').parentElement.addEventListener('click', function() {
+      alert('打开全部功能页面');
+    });
+  </script>
+</body>
+</html>

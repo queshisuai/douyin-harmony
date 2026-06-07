@@ -1,0 +1,14 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/HomePage",
+    "pages/LoginPage",
+    "pages/PublishPage",
+    "pages/ShopPage",
+    "pages/MessagePage",
+    "pages/ChatPage",
+    "pages/MinePage",
+    "pages/PlayPage",
+    "pages/CommentPage"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "syscap": [
+    "SystemCapability.FileManagement.UserFileService"
+  ]
+}
+

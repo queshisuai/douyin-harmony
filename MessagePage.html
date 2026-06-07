@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>抖音消息</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .header-btn:hover {
+            color: #ff0050;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            padding-top: 60px;
+            padding-bottom: 80px;
+        }
+        
+        /* 消息分类标签 */
+        .message-tabs {
+            display: flex;
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 60px;
+            z-index: 90;
+        }
+        
+        .message-tab {
+            flex: 1;
+            padding: 16px 0;
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+        
+        .message-tab.active {
+            color: #ff0050;
+            font-weight: bold;
+        }
+        
+        .message-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background-color: #ff0050;
+            border-radius: 2px;
+        }
+        
+        /* 消息列表容器 */
+        .message-list {
+            padding: 16px;
+        }
+        
+        /* 好友互动区域 */
+        .interactions-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-more {
+            font-size: 14px;
+            color: #999;
+            cursor: pointer;
+        }
+        
+        .interactions-list {
+            display: flex;
+            overflow-x: auto;
+            gap: 16px;
+            padding-bottom: 8px;
+        }
+        
+        .interaction-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            cursor: pointer;
+        }
+        
+        .interaction-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 18px;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .interaction-avatar.has-new::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background-color: #ff0050;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        
+        .interaction-name {
+            font-size: 12px;
+            color: #333;
+            text-align: center;
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .interaction-type {
+            font-size: 10px;
+            color: #999;
+            margin-top: 2px;
+        }
+        
+        /* 聊天列表 */
+        .chats-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+        
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .chat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .chat-item:hover {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .chat-info {
+            flex: 1;
+            min-width: 0; /* 防止内容溢出 */
+        }
+        
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        
+        .chat-name {
+            font-weight: bold;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .chat-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .chat-preview {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-message {
+            font-size: 14px;
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            margin-right: 8px;
+        }
+        
+        .chat-unread {
+            background-color: #ff0050;
+            color: white;
+            font-size: 11px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        /* 系统通知 */
+        .system-notice {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+        
+        .notice-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .notice-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notice-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .notice-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: #666;
+        }
+        
+        .notice-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .notice-content {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+        
+        .notice-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .nav-item.active {
+            color: #ff0050;
+        }
+        
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-add {
+            background: linear-gradient(45deg, #ff0050, #ffaa00);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-top: -20px;
+            box-shadow: 0 4px 12px rgba(255, 0, 80, 0.3);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .empty-subtext {
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .header {
+                height: 56px;
+                padding: 0 12px;
+            }
+            
+            .header-title {
+                font-size: 18px;
+            }
+            
+            .message-tab {
+                font-size: 15px;
+                padding: 14px 0;
+            }
+            
+            .interaction-avatar {
+                width: 52px;
+                height: 52px;
+            }
+            
+            .chat-avatar {
+                width: 44px;
+                height: 44px;
+            }
+        }
+        
+        /* 滚动条样式 */
+        .interactions-list::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .interactions-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 2px;
+        }
+        
+        .interactions-list::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 2px;
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="header">
+        <div class="header-title">消息</div>
+        <div class="header-actions">
+            <button class="header-btn">
+                <i class="fas fa-search"></i>
+            </button>
+            <button class="header-btn">
+                <i class="fas fa-user-plus"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 消息分类标签 -->
+    <div class="message-tabs">
+        <div class="message-tab active" data-tab="chats">聊天</div>
+        <div class="message-tab" data-tab="friends">好友</div>
+        <div class="message-tab" data-tab="system">通知</div>
+    </div>
+    
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <!-- 聊天标签内容 -->
+        <div id="chats-tab" class="tab-content fade-in">
+            <!-- 好友互动区域 -->
+            <div class="interactions-section">
+                <div class="section-title">
+                    <span>好友互动</span>
+                    <span class="section-more">更多</span>
+                </div>
+                <div class="interactions-list">
+                    <div class="interaction-item">
+                        <div class="interaction-avatar has-new">小</div>
+                        <div class="interaction-name">小美</div>
+                        <div class="interaction-type">点赞了你</div>
+                    </div>
+                    <div class="interaction-item">
+                        <div class="interaction-avatar has-new">张</div>
+                        <div class="interaction-name">张三</div>
+                        <div class="interaction-type">评论了你</div>
+                    </div>
+                    <div class="interaction-item">
+                        <div class="interaction-avatar">李</div>
+                        <div class="interaction-name">李四</div>
+                        <div class="interaction-type">关注了你</div>
+                    </div>
+                    <div class="interaction-item">
+                        <div class="interaction-avatar">王</div>
+                        <div class="interaction-name">王五</div>
+                        <div class="interaction-type">转发了你</div>
+                    </div>
+                    <div class="interaction-item">
+                        <div class="interaction-avatar">赵</div>
+                        <div class="interaction-name">赵六</div>
+                        <div class="interaction-type">@了你</div>
+                    </div>
+                    <div class="interaction-item">
+                        <div class="interaction-avatar">周</div>
+                        <div class="interaction-name">周七</div>
+                        <div class="interaction-type">私信了你</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 聊天列表 -->
+            <div class="chats-section">
+                <div class="chat-item">
+                    <div class="chat-avatar">小</div>
+                    <div class="chat-info">
+                        <div class="chat-header">
+                            <div class="chat-name">小美</div>
+                            <div class="chat-time">12:30</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">你昨天发的视频太好笑了！</div>
+                            <div class="chat-unread">3</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-item">
+                    <div class="chat-avatar">张</div>
+                    <div class="chat-info">
+                        <div class="chat-header">
+                            <div class="chat-name">张三</div>
+                            <div class="chat-time">昨天</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">周末一起吃饭吗？</div>
+                            <div class="chat-unread">1</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-item">
+                    <div class="chat-avatar">李</div>
+                    <div class="chat-info">
+                        <div class="chat-header">
+                            <div class="chat-name">李四</div>
+                            <div class="chat-time">周三</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">[视频] 看看这个视频</div>
+                            <div class="chat-unread">12</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-item">
+                    <div class="chat-avatar">王</div>
+                    <div class="chat-info">
+                        <div class="chat-header">
+                            <div class="chat-name">王五</div>
+                            <div class="chat-time">周一</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">好的，到时候见！</div>
+                            <div class="chat-unread"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-item">
+                    <div class="chat-avatar">抖</div>
+                    <div class="chat-info">
+                        <div class="chat-header">
+                            <div class="chat-name">抖音小助手</div>
+                            <div class="chat-time">3天前</div>
+                        </div>
+                        <div class="chat-preview">
+                            <div class="chat-message">欢迎使用抖音，快来发布你的第一条视频吧！</div>
+                            <div class="chat-unread"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 好友标签内容 -->
+        <div id="friends-tab" class="tab-content" style="display: none;">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="empty-text">暂无好友互动</div>
+                <div class="empty-subtext">快去关注一些有趣的人吧</div>
+            </div>
+        </div>
+        
+        <!-- 通知标签内容 -->
+        <div id="system-tab" class="tab-content" style="display: none;">
+            <div class="system-notice">
+                <div class="notice-item">
+                    <div class="notice-header">
+                        <div class="notice-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="notice-title">系统通知</div>
+                    </div>
+                    <div class="notice-content">
+                        抖音安全中心提醒：请勿相信任何索要账号密码的行为，谨防诈骗。
+                    </div>
+                    <div class="notice-time">2小时前</div>
+                </div>
+                
+                <div class="notice-item">
+                    <div class="notice-header">
+                        <div class="notice-icon">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div class="notice-title">活动通知</div>
+                    </div>
+                    <div class="notice-content">
+                        参与#记录美好生活#话题挑战，有机会获得抖音周边礼品！
+                    </div>
+                    <div class="notice-time">昨天</div>
+                </div>
+                
+                <div class="notice-item">
+                    <div class="notice-header">
+                        <div class="notice-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="notice-title">更新通知</div>
+                    </div>
+                    <div class="notice-content">
+                        抖音App已更新至最新版本，新增了多种特效和滤镜功能，快来体验吧！
+                    </div>
+                    <div class="notice-time">3天前</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon"><i class="fas fa-home"></i></div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-search"></i></div>
+            <div>发现</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-add">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+        <div class="nav-item active">
+            <div class="nav-icon"><i class="fas fa-comment"></i></div>
+            <div>消息</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon"><i class="fas fa-user"></i></div>
+            <div>我</div>
+        </div>
+    </div>
+
+    <script>
+        // 标签切换功能
+        const tabs = document.querySelectorAll('.message-tab');
+        const tabContents = {
+            'chats': document.getElementById('chats-tab'),
+            'friends': document.getElementById('friends-tab'),
+            'system': document.getElementById('system-tab')
+        };
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签的激活状态
+                tabs.forEach(t => {
+                    t.classList.remove('active');
+                });
+                
+                // 添加激活状态到当前点击的标签
+                this.classList.add('active');
+                
+                // 隐藏所有标签内容
+                Object.values(tabContents).forEach(content => {
+                    content.style.display = 'none';
+                    content.classList.remove('fade-in');
+                });
+                
+                // 显示当前标签内容
+                const tabId = this.getAttribute('data-tab');
+                const currentContent = tabContents[tabId];
+                currentContent.style.display = 'block';
+                setTimeout(() => {
+                    currentContent.classList.add('fade-in');
+                }, 10);
+            });
+        });
+        
+        // 聊天项点击事件
+        const chatItems = document.querySelectorAll('.chat-item');
+        chatItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const name = this.querySelector('.chat-name').textContent;
+                alert(`打开与 ${name} 的聊天`);
+                
+                // 清除未读消息
+                const unread = this.querySelector('.chat-unread');
+                if (unread.textContent) {
+                    unread.textContent = '';
+                    unread.style.backgroundColor = 'transparent';
+                }
+            });
+        });
+        
+        // 互动项点击事件
+        const interactionItems = document.querySelectorAll('.interaction-item');
+        interactionItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const name = this.querySelector('.interaction-name').textContent;
+                const type = this.querySelector('.interaction-type').textContent;
+                
+                // 清除新消息提示
+                const avatar = this.querySelector('.interaction-avatar');
+                if (avatar.classList.contains('has-new')) {
+                    avatar.classList.remove('has-new');
+                }
+                
+                alert(`${name} ${type}，点击查看详情`);
+            });
+        });
+        
+        // 通知项点击事件
+        const noticeItems = document.querySelectorAll('.notice-item');
+        noticeItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const title = this.querySelector('.notice-title').textContent;
+                alert(`查看 ${title} 详情`);
+            });
+        });
+        
+        // 更多按钮点击事件
+        document.querySelector('.section-more').addEventListener('click', function() {
+            alert('查看所有好友互动');
+        });
+        
+        // 顶部搜索按钮点击事件
+        document.querySelectorAll('.header-btn')[0].addEventListener('click', function() {
+            alert('搜索消息');
+        });
+        
+        // 顶部添加好友按钮点击事件
+        document.querySelectorAll('.header-btn')[1].addEventListener('click', function() {
+            alert('发起聊天');
+        });
+        
+        // 底部导航栏点击事件
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach((item, index) => {
+            item.addEventListener('click', function() {
+                // 移除所有导航项的高亮
+                navItems.forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                // 高亮当前点击的导航项（中间加号按钮除外）
+                if (index !== 2) {
+                    this.classList.add('active');
+                }
+                
+                // 导航到对应页面（中间加号按钮除外）
+                const navLabels = ['首页', '发现', '', '消息', '我'];
+                if (index !== 2 && navLabels[index] !== '消息') {
+                    alert(`即将跳转到${navLabels[index]}页面`);
+                }
+            });
+        });
+        
+        // 初始化：显示第一个标签的淡入效果
+        document.getElementById('chats-tab').classList.add('fade-in');
+    </script>
+</body>
+</html>
